@@ -1,0 +1,32 @@
+name: Gerar APK v2
+on:
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar o projeto
+        run: unzip -q Tradutor-de-Imagem.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Instalar dependências
+        working-directory: image-translator
+        run: npm install
+      - name: Gerar projeto Android
+        working-directory: image-translator
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar APK
+        working-directory: image-translator/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Renomear o APK
+        run: cp image-translator/android/app/build/outputs/apk/release/app-release.apk TradutorImagem-v2.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TradutorImagem-v2
+          path: TradutorImagem-v2.apk
